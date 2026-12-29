@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: private-rag
+    runtime: docker
+    plan: standard
+    numInstances: 1
+    healthCheckPath: /health
+    envVars:
+      - key: OLLAMA_BASE_URL
+        sync: false
+      - key: OLLAMA_MODEL
+        value: llama3.2:latest
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: APP_PORT
+        value: 8000
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: PRELOAD_EMBEDDING_MODEL
+        value: "false"
