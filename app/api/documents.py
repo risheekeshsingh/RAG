@@ -22,7 +22,7 @@ from app.services.document_parser import (
 from app.services.embedding_service import (
     embed_query,
     embed_texts,
-    get_embedding_model,
+    get_last_model_load_seconds,
     is_embedding_model_loaded,
 )
 from app.services.session_store import DocumentRecord, session_store
@@ -51,11 +51,7 @@ def _index_uploaded_document(
 ) -> tuple[DocumentRecord, list, object, dict[str, float]]:
     """Chunk and embed extracted document text (runs in a worker thread)."""
     document_id = uuid4().hex
-
-    t_model0 = time.perf_counter()
-    if not is_embedding_model_loaded():
-        get_embedding_model()
-    model_load_s = time.perf_counter() - t_model0
+    was_loaded = is_embedding_model_loaded()
 
     t_chunk0 = time.perf_counter()
     chunks = chunk_document(
@@ -68,6 +64,11 @@ def _index_uploaded_document(
     t_embed0 = time.perf_counter()
     embeddings = embed_texts([chunk.text for chunk in chunks])
     embed_s = time.perf_counter() - t_embed0
+    model_load_s = (
+        get_last_model_load_seconds()
+        if not was_loaded and is_embedding_model_loaded()
+        else 0.0
+    )
 
     document = DocumentRecord(
         document_id=document_id,

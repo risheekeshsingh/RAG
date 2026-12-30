@@ -53,6 +53,11 @@ def is_embedding_model_loaded() -> bool:
     return _model is not None and _model_name_loaded == settings.embedding_model_name
 
 
+def get_last_model_load_seconds() -> float:
+    """Return duration of the most recent cold embedding model load."""
+    return _last_model_load_seconds
+
+
 def warmup_embedding_model() -> None:
     """Load the embedding model and warm CPU inference kernels cleanly in RAM."""
     model = get_embedding_model()
